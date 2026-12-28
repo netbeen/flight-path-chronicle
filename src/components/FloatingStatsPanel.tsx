@@ -9,6 +9,7 @@ import {
   Plane,
   RotateCcw,
   Search,
+  SlidersHorizontal,
   X,
 } from 'lucide-react';
 import { Airport } from '@/data';
@@ -54,6 +55,8 @@ const FloatingStatsPanel: React.FC<FloatingStatsPanelProps> = ({
 }) => {
   const [isCollapsed, setIsCollapsed] = useState(false);
   const [activeTab, setActiveTab] = useState<'overview' | 'history'>('overview');
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [isFilterOpen, setIsFilterOpen] = useState(false);
   
   const stats = useMemo(() => calculateFlightStatistics(flights, airports), [flights, airports]);
   const airportIndex = useMemo(
@@ -79,12 +82,49 @@ const FloatingStatsPanel: React.FC<FloatingStatsPanelProps> = ({
 
   return (
     <aside className={`flight-panel absolute z-[1100] transition-[width,max-height] duration-300 ${isCollapsed ? 'is-collapsed' : ''}`}>
-      <div className="flex h-full flex-col overflow-hidden rounded-lg border border-white/10 bg-gray-950/88 text-white shadow-2xl backdrop-blur-md">
+      <div className="flex max-h-[inherit] flex-col overflow-hidden rounded-lg border border-white/10 bg-gray-950/88 text-white shadow-2xl backdrop-blur-md">
         <div className="flex items-center justify-between border-b border-white/10 bg-black/20 p-4">
           <div className="flex items-center gap-2">
             <Plane className="h-5 w-5 text-blue-400" aria-hidden="true" />
             <h1 className={`text-lg font-bold ${isCollapsed ? 'hidden' : 'block'}`}>飞行纪事</h1>
+            {!isCollapsed && (
+              <button
+                type="button"
+                onClick={onOpenCareerMode}
+                className="flex h-9 w-9 items-center justify-center rounded-md text-blue-300 transition-colors hover:bg-blue-500/15 hover:text-blue-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                aria-label="生成飞行轨迹总览"
+                title="生成飞行轨迹总览"
+              >
+                <ImageDown className="h-5 w-5" aria-hidden="true" />
+              </button>
+            )}
           </div>
+          {!isCollapsed && (
+            <div className="ml-auto flex items-center">
+              <button
+                type="button"
+                onClick={() => setIsSearchOpen(!isSearchOpen)}
+                className={`flex h-9 w-9 items-center justify-center rounded-md hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${isSearchOpen || cityQuery ? 'text-blue-300' : 'text-gray-400'}`}
+                aria-label="搜索行程"
+                title="搜索行程"
+                aria-expanded={isSearchOpen}
+                aria-controls="flight-search"
+              >
+                <Search className="h-4 w-4" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => setIsFilterOpen(!isFilterOpen)}
+                className={`flex h-9 w-9 items-center justify-center rounded-md hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 ${isFilterOpen || selectedYear !== 'all' || selectedAirline !== 'all' ? 'text-blue-300' : 'text-gray-400'}`}
+                aria-label="筛选行程"
+                title="筛选行程"
+                aria-expanded={isFilterOpen}
+                aria-controls="flight-filters"
+              >
+                <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          )}
           <button 
             onClick={() => setIsCollapsed(!isCollapsed)}
             className="flex h-9 w-9 items-center justify-center rounded-md text-gray-300 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
@@ -125,12 +165,15 @@ const FloatingStatsPanel: React.FC<FloatingStatsPanelProps> = ({
               </button>
             </div>
 
-            <div className="space-y-3 border-b border-white/10 p-4">
-              <div className="relative">
+            {(isSearchOpen || isFilterOpen) && (
+            <div className="space-y-3 border-b border-white/10 p-3">
+              {isSearchOpen && (
+              <div id="flight-search" className="relative">
                 <label className="mb-1 block text-xs font-semibold text-gray-400" htmlFor="city-filter">城市或机场</label>
                 <Search className="pointer-events-none absolute bottom-2.5 left-3 h-4 w-4 text-gray-500" aria-hidden="true" />
                 <input
                   id="city-filter"
+                  autoFocus
                   type="search"
                   value={cityQuery}
                   onChange={(event) => {
@@ -152,7 +195,9 @@ const FloatingStatsPanel: React.FC<FloatingStatsPanelProps> = ({
                   </button>
                 )}
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              )}
+              {isFilterOpen && (
+              <div id="flight-filters" className="grid grid-cols-2 gap-3">
               <div>
                 <label className="mb-1 block text-xs font-semibold text-gray-400" htmlFor="year-filter">年份</label>
                 <select 
@@ -182,37 +227,47 @@ const FloatingStatsPanel: React.FC<FloatingStatsPanelProps> = ({
                 </select>
               </div>
               </div>
+              )}
             </div>
-
-            <div className="panel-scroll custom-scrollbar min-h-0 flex-1 overflow-y-auto">
-              {activeTab === 'overview' ? (
-                <div className="space-y-5 p-4" role="tabpanel">
-                  <button
-                    type="button"
-                    onClick={onOpenCareerMode}
-                    className="flex w-full items-center justify-between rounded-md border border-blue-400/20 bg-blue-500/10 px-3 py-3 text-left transition-colors hover:border-blue-300/40 hover:bg-blue-500/15 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
-                  >
-                    <span>
-                      <span className="block text-sm font-semibold text-blue-100">生成飞行轨迹总览</span>
-                      <span className="mt-0.5 block text-xs text-gray-400">基于全部航班生成可导出的全景视图</span>
-                    </span>
-                    <ImageDown className="h-5 w-5 flex-shrink-0 text-blue-300" aria-hidden="true" />
+            )}
+            {(cityQuery || selectedYear !== 'all' || selectedAirline !== 'all') && (
+              <div className="flex flex-wrap items-center gap-1 border-b border-white/10 px-3 py-2 text-xs text-blue-200" aria-label="已启用条件">
+                {cityQuery && (
+                  <button type="button" onClick={() => onCityQueryChange('')} className="flex max-w-full items-center gap-1 rounded bg-blue-500/15 px-2 py-1" aria-label={`清除搜索条件：${cityQuery}`}>
+                    <span className="truncate">{cityQuery}</span><X className="h-3 w-3 shrink-0" aria-hidden="true" />
                   </button>
+                )}
+                {selectedYear !== 'all' && (
+                  <button type="button" onClick={() => onYearChange('all')} className="flex items-center gap-1 rounded bg-blue-500/15 px-2 py-1" aria-label={`清除年份条件：${selectedYear}年`}>
+                    {selectedYear}年<X className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                )}
+                {selectedAirline !== 'all' && (
+                  <button type="button" onClick={() => onAirlineChange('all')} className="flex items-center gap-1 rounded bg-blue-500/15 px-2 py-1" aria-label="清除航空公司条件">
+                    {AIRLINE_NAMES[selectedAirline] || selectedAirline}<X className="h-3 w-3" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            )}
 
+            <div className="panel-scroll overview-stats-scroll min-h-0 overflow-y-auto" style={{ scrollbarWidth: 'none' }}>
+              {activeTab === 'overview' ? (
+                <div className="space-y-3 p-3" role="tabpanel">
+                  <div className="space-y-3">
                   <div className="grid grid-cols-2 gap-3">
-                    <div className="rounded-md border border-white/5 bg-white/5 p-3">
+                    <div className="rounded-md border border-white/5 bg-white/5 p-2">
                       <p className="mb-1 text-xs text-gray-400">总里程</p>
                       <p className="text-xl font-bold text-blue-300">{stats.totalDistance.toLocaleString()}</p>
                       <p className="text-xs text-gray-500">公里</p>
                     </div>
-                    <div className="rounded-md border border-white/5 bg-white/5 p-3">
+                    <div className="rounded-md border border-white/5 bg-white/5 p-2">
                       <p className="mb-1 text-xs text-gray-400">飞行次数</p>
                       <p className="text-xl font-bold text-emerald-300">{stats.totalFlights}</p>
                       <p className="text-xs text-gray-500">次</p>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-1 gap-3">
+                  <div className="grid grid-cols-1 gap-2">
                     {stats.topAirline && (
                       <div className="flex items-center justify-between border-b border-white/5 pb-2 text-sm">
                         <span className="text-gray-400">最爱航司</span>
@@ -230,15 +285,17 @@ const FloatingStatsPanel: React.FC<FloatingStatsPanelProps> = ({
                         </div>
                       </div>
                     )}
-                    {stats.shortestFlight && (
+                    {stats.mostFrequentRoute && (
                       <div className="border-b border-white/5 pb-2 text-sm">
-                        <span className="mb-1 block text-gray-400">最短航线</span>
+                        <span className="mb-1 block text-gray-400">最高频航线</span>
                         <div className="flex flex-wrap justify-between gap-1">
-                          <span className="font-semibold">{stats.shortestFlight.fromName} → {stats.shortestFlight.toName}</span>
-                          <span className="whitespace-nowrap text-emerald-300">{stats.shortestFlight.distance.toLocaleString()} km</span>
+                          <span className="font-semibold">{stats.mostFrequentRoute.fromName} → {stats.mostFrequentRoute.toName}</span>
+                          <span className="whitespace-nowrap text-emerald-300">{stats.mostFrequentRoute.count.toLocaleString()} 次</span>
                         </div>
                       </div>
                     )}
+                  </div>
+
                   </div>
 
                   <section aria-labelledby="top-destinations">
@@ -251,7 +308,7 @@ const FloatingStatsPanel: React.FC<FloatingStatsPanelProps> = ({
                         <li key={dest.code}>
                           <button
                             type="button"
-                            className="group flex min-h-10 w-full items-center justify-between rounded-md px-2 text-left text-sm transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                            className="group flex min-h-8 w-full items-center justify-between rounded-md px-2 text-left text-sm transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
                             onClick={() => onDestinationClick(dest.code)}
                           >
                             <span className="flex min-w-0 items-center">

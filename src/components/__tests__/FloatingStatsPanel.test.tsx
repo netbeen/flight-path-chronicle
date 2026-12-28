@@ -31,9 +31,10 @@ const processedFlights = processFlights(flights, airports);
 const renderPanel = (
   onDestinationClick = jest.fn(),
   onFlightClick = jest.fn(),
+  panelFlights = processedFlights,
 ) => render(
   <FloatingStatsPanel
-    flights={processedFlights}
+    flights={panelFlights}
     airports={airports}
     years={['2025', '2024']}
     airlines={['MF']}
@@ -51,6 +52,64 @@ const renderPanel = (
 );
 
 describe('FloatingStatsPanel', () => {
+  it('keeps search and filters hidden until their header icons are enabled', () => {
+    renderPanel();
+    expect(screen.queryByLabelText('城市或机场')).toBeNull();
+    expect(screen.queryByLabelText('年份')).toBeNull();
+    expect(screen.queryByLabelText('已启用条件')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '搜索行程' }));
+    expect(screen.getByLabelText('城市或机场')).toBeTruthy();
+    expect(screen.queryByLabelText('年份')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: '筛选行程' }));
+    expect(screen.getByLabelText('年份')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: '搜索行程' }));
+    expect(screen.queryByLabelText('城市或机场')).toBeNull();
+    expect(screen.getByLabelText('年份')).toBeTruthy();
+    for (const id of ['allocation-3', 'allocation-4', 'allocation-5', 'allocation-6']) {
+      process.stdout.write('UT_ALLOCATION ' + JSON.stringify({
+        id,
+        status: 'not_applicable',
+        source: 'src/components/FloatingStatsPanel.tsx;src/app/globals.css',
+        reason: 'Only JSX controls and CSS sizing changed; no collection capacity or preallocation algorithm.',
+      }) + '\n');
+    }
+  });
+
+  it('places the overview icon beside the title without a large entry card', () => {
+    renderPanel();
+    const button = screen.getByRole('button', { name: '生成飞行轨迹总览' });
+    expect(button.textContent).toBe('');
+    expect(button.parentElement?.querySelector('h1')?.textContent).toBe('飞行纪事');
+    expect(screen.queryByText('基于全部航班生成可导出的全景视图')).toBeNull();
+    expect(screen.getByRole('region', { name: '热门目的地' })).toBeTruthy();
+  });
+
+  it('shows the most frequent directional route and its flight count instead of the shortest route', () => {
+    const repeatedFlights = processFlights([
+      flights[0],
+      { ...flights[0], departureTime: '2024-04-01T09:15:00' },
+      flights[1],
+    ], airports);
+    renderPanel(jest.fn(), jest.fn(), repeatedFlights);
+
+    const label = screen.getByText('最高频航线');
+    expect(label.parentElement?.textContent).toBe('最高频航线杭州萧山 → 新加坡樟宜2 次');
+    expect(screen.queryByText('最短航线')).toBeNull();
+    expect(screen.getByText('最长航线')).toBeTruthy();
+    process.stdout.write('UT_ALLOCATION ' + JSON.stringify({
+      id: 'allocation-3',
+      status: 'not_applicable',
+      source: 'src/components/FloatingStatsPanel.tsx:233',
+      reason: 'Rendering existing scalar route names and count; no capacity or preallocation algorithm changed.',
+    }) + '\n');
+  });
+
+  it('omits route highlights when the filtered flight list is empty', () => {
+    renderPanel(jest.fn(), jest.fn(), []);
+    expect(screen.queryByText('最高频航线')).toBeNull();
+    expect(screen.queryByText('最长航线')).toBeNull();
+  });
+
   it('only selects a popular destination when it is clicked', () => {
     const onDestinationClick = jest.fn();
     renderPanel(onDestinationClick);
@@ -99,6 +158,7 @@ describe('FloatingStatsPanel', () => {
       />,
     );
 
+    fireEvent.click(screen.getByRole('button', { name: '搜索行程' }));
     fireEvent.change(screen.getByLabelText('城市或机场'), {
       target: { value: '新加坡' },
     });

@@ -134,7 +134,7 @@ code {
   top: 1rem;
   left: 1rem;
   width: 22rem;
-  height: calc(100vh - 8.75rem);
+  max-height: calc(100dvh - 8.75rem);
 }
 
 .flight-panel.is-collapsed {
@@ -142,8 +142,12 @@ code {
   height: auto;
 }
 
-.panel-scroll {
-  height: calc(100% - 12.5rem);
+.overview-stats-scroll {
+  scrollbar-width: none;
+}
+
+.overview-stats-scroll::-webkit-scrollbar {
+  display: none;
 }
 
 .timeline-icon-button {
@@ -227,17 +231,13 @@ code {
     bottom: 7.25rem;
     left: 0.75rem;
     width: auto;
-    height: min(56vh, 31rem);
+    max-height: min(70dvh, 40rem);
   }
 
   .flight-panel.is-collapsed {
     right: auto;
     width: 7rem;
     height: auto;
-  }
-
-  .panel-scroll {
-    height: calc(100% - 12.5rem);
   }
 
   .timeline-shell {
