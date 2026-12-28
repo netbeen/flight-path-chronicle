@@ -52,6 +52,14 @@ const renderPanel = (
 );
 
 describe('FloatingStatsPanel', () => {
+  it('keeps statistics and destinations in natural flow instead of stretching a spacer', () => {
+    renderPanel();
+    const content = screen.getByRole('tabpanel');
+    expect(content.className).toBe('space-y-2 p-2');
+    expect(content.firstElementChild?.className).toBe('space-y-3');
+    expect(content.parentElement?.style.scrollbarWidth).toBe('none');
+  });
+
   it('keeps search and filters hidden until their header icons are enabled', () => {
     renderPanel();
     expect(screen.queryByLabelText('城市或机场')).toBeNull();

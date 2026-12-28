@@ -252,7 +252,7 @@ const FloatingStatsPanel: React.FC<FloatingStatsPanelProps> = ({
 
             <div className="panel-scroll overview-stats-scroll min-h-0 overflow-y-auto" style={{ scrollbarWidth: 'none' }}>
               {activeTab === 'overview' ? (
-                <div className="space-y-3 p-3" role="tabpanel">
+                <div className="space-y-2 p-2" role="tabpanel">
                   <div className="space-y-3">
                   <div className="grid grid-cols-2 gap-3">
                     <div className="rounded-md border border-white/5 bg-white/5 p-2">
@@ -308,7 +308,7 @@ const FloatingStatsPanel: React.FC<FloatingStatsPanelProps> = ({
                         <li key={dest.code}>
                           <button
                             type="button"
-                            className="group flex min-h-8 w-full items-center justify-between rounded-md px-2 text-left text-sm transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                            className="group flex min-h-7 w-full items-center justify-between rounded-md px-2 text-left text-sm transition-colors hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
                             onClick={() => onDestinationClick(dest.code)}
                           >
                             <span className="flex min-w-0 items-center">
